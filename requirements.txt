@@ -1,0 +1,6 @@
+streamlit
+pydantic
+requests
+python-dotenv
+openai
+pytest

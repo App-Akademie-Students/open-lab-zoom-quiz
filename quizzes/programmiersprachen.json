@@ -1,0 +1,21 @@
+{
+    "title": "Programmiersprachen Quiz",
+    "poll_type": 3,
+    "anonymous": false,
+    "questions": [
+        {
+            "name": "Welche Sprache besitzt kein Garbage Collection?",
+            "type": "single",
+            "answers": [
+                "Java",
+                "Python",
+                "Rust",
+                "C#"
+            ],
+            "answer_required": true,
+            "right_answers": [
+                "Rust"
+            ]
+        }
+    ]
+}
