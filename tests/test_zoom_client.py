@@ -19,6 +19,17 @@ def test_choice_question_payload_unchanged():
     }
 
 
+def test_explanation_is_not_sent_to_zoom():
+    question = SingleQuestion(
+        name="F", answers=["A", "B"], right_answers=["A"], explanation="A ist korrekt."
+    )
+    quiz = Quiz(title="T", questions=[question])
+
+    payload = ZoomClient._build_poll_payload(quiz)
+
+    assert "explanation" not in payload["questions"][0]
+
+
 def test_matching_question_maps_to_answers_and_prompts():
     question = MatchingQuestion(
         name="Ordne die Technologien ihrer Aufgabe zu.",

@@ -29,7 +29,10 @@ werden automatisch aussortiert.
 - Drei Qualitätsstufen (**Schnell / Standard / Hoch**) mit Kandidaten-Auswahl
   und optionalem AI-Review-Schritt vor der finalen Auswahl
 - Voll editierbare Fragenübersicht (Fragetext, Antworten, richtige Antwort,
-  Frage löschen) vor dem Upload
+  Erklärung zur richtigen Antwort, Frage löschen) vor dem Upload
+- Die AI liefert pro Frage eine kurze Begründung der richtigen Lösung
+  (`explanation`); sie dient nur der Kontrolle im Editor und wird nicht an
+  Zoom übertragen
 - Erneutes Generieren ergänzt statt ersetzt bestehende Fragen
 - Strenge Pydantic-Validierung als letzte technische Prüfung vor dem
   Zoom-Upload (keine leeren/doppelten Antworten, genau eine richtige Antwort,

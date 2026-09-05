@@ -32,6 +32,13 @@ def render_quiz_editor(quiz: Quiz) -> None:
             else:  # "rank_order"
                 _render_rank_order_fields(question, qid)
 
+            new_explanation = st.text_area(
+                "Erklärung zur richtigen Antwort (optional)",
+                value=question.explanation,
+                key=f"question_{qid}_explanation",
+                help="Nur zur Kontrolle im Editor - wird nicht an Zoom übertragen.",
+            )
+
             delete_clicked = st.button("Frage löschen", key=f"question_{qid}_delete")
 
         if delete_clicked:
@@ -39,6 +46,7 @@ def render_quiz_editor(quiz: Quiz) -> None:
             st.rerun()
 
         question.name = new_name
+        question.explanation = new_explanation
         if question.type in ("single", "multiple"):
             question.answers = new_answers
             question.right_answers = new_right_answers

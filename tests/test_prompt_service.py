@@ -17,6 +17,7 @@ def test_build_prompt_contains_key_parameters():
     assert "Zukunft von Programmiersprachen" in prompt
     assert "Fortgeschritten" in prompt
     assert "4" in prompt
+    assert '"explanation"' in prompt
 
 
 def test_build_prompt_matching_mentions_pairs_structure():

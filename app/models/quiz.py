@@ -30,6 +30,10 @@ class QuizQuestionBase(BaseModel):
     name: str = Field(min_length=1)
     answer_required: bool = True
 
+    explanation: str = ""
+    """Optionale Begründung, warum die richtige Lösung korrekt ist. Wird im Editor zur
+    Kontrolle angezeigt, aber nie an Zoom gesendet (die Zoom-Poll-API kennt kein solches Feld)."""
+
     @field_validator("name")
     @classmethod
     def name_must_not_be_blank(cls, value: str) -> str:
@@ -37,6 +41,11 @@ class QuizQuestionBase(BaseModel):
         if not stripped:
             raise ValueError("Der Fragetext darf nicht leer sein.")
         return stripped
+
+    @field_validator("explanation")
+    @classmethod
+    def explanation_stripped(cls, value: str) -> str:
+        return value.strip()
 
 
 class _ChoiceQuestionBase(QuizQuestionBase):

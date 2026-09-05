@@ -20,6 +20,19 @@ def test_quiz_question_valid():
     assert question.type == "single"
 
 
+def test_quiz_question_explanation_defaults_to_empty_and_is_stripped():
+    question = SingleQuestion(name="Frage", answers=["A", "B"], right_answers=["A"])
+    assert question.explanation == ""
+
+    with_explanation = SingleQuestion(
+        name="Frage",
+        answers=["A", "B"],
+        right_answers=["A"],
+        explanation="  A ist korrekt, weil ...  ",
+    )
+    assert with_explanation.explanation == "A ist korrekt, weil ..."
+
+
 def test_quiz_question_right_answer_not_in_answers():
     with pytest.raises(ValidationError):
         SingleQuestion(name="Frage", answers=["A", "B"], right_answers=["C"])

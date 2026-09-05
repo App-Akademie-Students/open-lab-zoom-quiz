@@ -43,6 +43,13 @@ _CHOICE_QUALITY_RULES = """- Alle falschen Antworten (Distraktoren) müssen plau
 - Die richtigen Antworten dürfen sich nicht durch Länge, Formulierung oder Detailgrad von den Distraktoren unterscheiden - sie dürfen nicht "auffallen".
 - Keine Sammelantworten wie "Alle genannten" oder "Keine der genannten"."""
 
+_EXPLANATION_RULE = (
+    '- Ergänze pro Frage das Feld "explanation": eine kurze, fachlich fundierte Begründung '
+    "(1-3 Sätze) in ganzen deutschen Sätzen, warum die richtige Lösung korrekt ist. "
+    "Bei den Typen \"single\"/\"multiple\" nach Möglichkeit auch, warum die übrigen Antworten "
+    "nicht zutreffen. Die Erklärung darf die Frage nicht trivial verraten, wenn sie isoliert gelesen wird."
+)
+
 
 def _structure_count(params: QuizGenerationParams) -> int:
     """Anzahl Antworten/Paare/Elemente pro Frage - rank_order braucht mindestens 3."""
@@ -112,7 +119,8 @@ def _json_example(question_type: QuestionType) -> str:
       "type": "single",
       "answer_required": true,
       "answers": ["Antwort 1", "Antwort 2", "Antwort 3", "Antwort 4"],
-      "right_answers": ["Antwort 2"]
+      "right_answers": ["Antwort 2"],
+      "explanation": "Kurze Begründung, warum Antwort 2 korrekt ist und die übrigen nicht."
     }"""
     if question_type == "multiple":
         return """    {
@@ -120,7 +128,8 @@ def _json_example(question_type: QuestionType) -> str:
       "type": "multiple",
       "answer_required": true,
       "answers": ["Antwort 1", "Antwort 2", "Antwort 3", "Antwort 4"],
-      "right_answers": ["Antwort 2", "Antwort 3"]
+      "right_answers": ["Antwort 2", "Antwort 3"],
+      "explanation": "Kurze Begründung, warum Antwort 2 und 3 korrekt sind und die übrigen nicht."
     }"""
     if question_type == "matching":
         return """    {
@@ -131,14 +140,16 @@ def _json_example(question_type: QuestionType) -> str:
         {"left": "Python", "right": "Data Science / AI"},
         {"left": "Rust", "right": "Systems Programming"},
         {"left": "TypeScript", "right": "Web Frontend"}
-      ]
+      ],
+      "explanation": "Kurze Begründung, warum diese Zuordnung die fachlich richtige ist."
     }"""
     return """    {
       "name": "Fragetext",
       "type": "rank_order",
       "answer_required": true,
       "items": ["Schritt A", "Schritt B", "Schritt C"],
-      "correct_order": ["Schritt A", "Schritt B", "Schritt C"]
+      "correct_order": ["Schritt A", "Schritt B", "Schritt C"],
+      "explanation": "Kurze Begründung, warum diese Reihenfolge die fachlich richtige ist."
     }"""
 
 
@@ -211,6 +222,7 @@ Gib ausschließlich ein JSON-Objekt in exakt folgendem Format zurück, ohne zus�
 Regeln:
 - Das JSON-Objekt muss genau {question_count} Einträge in "questions" enthalten.
 {_structure_rules(params)}
+{_EXPLANATION_RULE}
 - Verwende Deutsch für alle Texte, außer wenn Fachbegriffe international gebräuchlich sind.
 - Formuliere Fragen passend zum Schwierigkeitsgrad "{params.level}".
 - Jede Frage muss exakt zum Fragetyp "{params.question_type}" passen - erzeuge niemals Felder eines anderen Fragetyps.
@@ -252,6 +264,8 @@ Prüfe jede Frage kritisch anhand dieser Kriterien:
 - Ist die Frage inhaltlich zu ähnlich zu einer anderen Frage aus der Liste? Falls ja: eine der beiden entfernen.
 - Prüft die Frage Verständnis/Anwendung oder nur triviales Faktenwissen? Triviale Fragen aussortieren oder anspruchsvoller umformulieren.
 
+- Ist die "explanation" vorhanden, fachlich korrekt und deckt sie sich mit der markierten richtigen Lösung? Falls sie fehlt oder unpassend ist: ergänzen bzw. korrigieren.
+
 Überarbeite schwache, aber reparierbare Fragen. Verwirf Fragen, die sich nicht sinnvoll reparieren lassen.
 Wähle am Ende genau die {params.num_questions} besten Fragen aus dem Kandidatenpool aus.
 
@@ -266,6 +280,7 @@ Gib ausschließlich ein JSON-Objekt in exakt folgendem Format zurück, ohne zus�
 Regeln:
 - Das JSON-Objekt muss genau {params.num_questions} Einträge in "questions" enthalten.
 {_structure_rules(params)}
+{_EXPLANATION_RULE}
 - Jede Frage muss weiterhin exakt zum Fragetyp "{params.question_type}" passen.
 - Verwende Deutsch für alle Texte.
 """
