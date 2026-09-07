@@ -22,6 +22,17 @@ an das bestehende Quiz angehängt statt es zu ersetzen; bereits gelöschte oder
 bearbeitete Fragen bleiben erhalten, exakte bzw. nahezu identische Duplikate
 werden automatisch aussortiert.
 
+Über **Quiz exportieren** wird der aktuelle Bearbeitungsstand als JSON-Datei
+heruntergeladen; **Quiz importieren** lädt eine solche Datei wieder vollständig
+in die Anwendung (und ersetzt dabei ein bereits vorhandenes Quiz). Ungültige
+Dateien werden mit einer verständlichen Fehlermeldung abgelehnt.
+
+Es wird bewusst nur **JSON** unterstützt: Da die vier Fragetypen strukturell
+stark unterschiedliche Felder haben (`answers`/`right_answers` vs. `pairs` vs.
+`items`/`correct_order`), wäre ein verlustfreier CSV-Export nur mit
+verschachtelten Spalten oder JSON-in-Zellen möglich - das würde mehr Komplexität
+schaffen als lösen. JSON bildet das interne Quiz-Modell 1:1 ab.
+
 ## Features
 
 - Quizfragen-Generierung per AI-Provider (OpenAI Chat Completions oder ein
@@ -34,6 +45,8 @@ werden automatisch aussortiert.
   (`explanation`); sie dient nur der Kontrolle im Editor und wird nicht an
   Zoom übertragen
 - Erneutes Generieren ergänzt statt ersetzt bestehende Fragen
+- Import/Export des kompletten Quiz als JSON (Fragetext, Antworten, richtige
+  Antwort, Erklärung, `answer_required`) - unabhängig vom Zoom-Upload
 - Strenge Pydantic-Validierung als letzte technische Prüfung vor dem
   Zoom-Upload (keine leeren/doppelten Antworten, genau eine richtige Antwort,
   mindestens eine Frage, ...)
@@ -101,6 +114,7 @@ app/
   services/
     prompt_service.py         Prompt-Erzeugung (Kandidaten- und Review-Prompt)
     quiz_service.py           Orchestrierung: Generierung, Qualitätsstufen, Merge, Auswahl
+    quiz_io.py                Import/Export des Quiz als JSON (inkl. Validierung)
   providers/
     base.py                   AIProvider-Interface + JSON-Parsing/-Validierung
     openai_provider.py        OpenAI-Anbindung

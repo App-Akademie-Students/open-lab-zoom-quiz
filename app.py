@@ -5,6 +5,12 @@ from pydantic import ValidationError
 from app.clients.zoom_client import ZoomClient
 from app.models.quiz import Quiz, QuizGenerationParams, validate_webinar_id
 from app.providers import get_ai_provider
+from app.services.quiz_io import (
+    QuizImportError,
+    export_file_name,
+    export_quiz_to_json,
+    import_quiz_from_json,
+)
 from app.services.quiz_service import generate_quiz, merge_quiz
 from app.ui.quiz_editor import render_quiz_editor
 
@@ -22,6 +28,28 @@ webinar_id = st.text_input(
     placeholder="123456789",
 )
 st.caption("Kann jederzeit geändert werden - auch nach dem Generieren/Bearbeiten der Fragen.")
+
+with st.expander("Quiz importieren"):
+    st.caption(
+        "Zuvor exportierte Quiz-Datei (JSON) laden. Ein bereits vorhandenes Quiz "
+        "wird dabei ersetzt."
+    )
+    imported_file = st.file_uploader(
+        "Quiz-Datei",
+        type=["json"],
+        key="quiz_import_file",
+        label_visibility="collapsed",
+    )
+    if st.button("Quiz importieren", disabled=imported_file is None):
+        try:
+            imported_quiz = import_quiz_from_json(imported_file.getvalue())
+        except QuizImportError as exc:
+            st.error(f"Import fehlgeschlagen:\n\n{exc}")
+        else:
+            st.session_state.quiz = imported_quiz
+            st.success(
+                f"{len(imported_quiz.questions)} Fragen aus \"{imported_file.name}\" importiert."
+            )
 
 with st.form("quiz_form"):
     quiz_name = st.text_input(
@@ -79,6 +107,14 @@ if st.session_state.quiz is not None:
     st.caption("Bitte Fragen und Antworten bearbeiten und kontrollieren, bevor sie an Zoom übertragen werden.")
 
     render_quiz_editor(quiz)
+
+    st.download_button(
+        "Quiz exportieren",
+        data=export_quiz_to_json(quiz),
+        file_name=export_file_name(quiz),
+        mime="application/json",
+        help="Lädt das komplette Quiz (inkl. Antworten, richtiger Antwort und Erklärung) als JSON herunter.",
+    )
 
     if st.button("Quiz in Zoom erstellen"):
         try:
